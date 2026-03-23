@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Feed | Art-Hive{% endblock %}
+{% block tab_feed %}active{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <section class="feed-main">
+        <div class="feed-mode-bar">
+            <a href="{{ url_for('main.feed', mode='for_you') }}" class="feed-mode-btn {% if mode == 'for_you' %}active{% endif %}">For You</a>
+            <a href="{{ url_for('main.feed', mode='all') }}" class="feed-mode-btn {% if mode == 'all' %}active{% endif %}">All Posts</a>
+        </div>
+
+        <div class="welcome-banner paper-panel">
+            <h2>{{ current_user.info.first_name if current_user.info else current_user.username }}</h2>
+            <p>
+                {% if mode == 'for_you' %}
+                    Showing posts based on your followed categories.
+                {% else %}
+                    Showing every post in Art-Hive.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if posts %}
+            <div class="post-list">
+                {% for post in posts %}
+                    <article class="post-card paper-panel">
+                        <div class="post-top">
+                            <div class="post-user">
+                                <div class="feed-pfp-stack">
+                                    <img src="{{ post.author.info.profile_image if post.author.info else 'https://placehold.co/80x80' }}" alt="avatar" class="feed-main-pfp">
+                                    {% if post.author.info and post.author.info.oc_avatar_image %}
+                                        <img src="{{ url_for('static', filename=post.author.info.oc_avatar_image) }}" alt="oc avatar" class="feed-oc-avatar">
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <h4><a href="{{ url_for('main.artist_profile', user_id=post.author.user_id) }}" class="artist-link">{{ post.author.username }}</a></h4>
+                                    <small>{{ post.post_date.strftime('%b %d, %Y') if post.post_date else '' }}</small>
+                                </div>
+                            </div>
+                            <span class="post-category cut-tag">{{ post.art.category.category_name }}</span>
+                        </div>
+
+                        <div class="post-image-wrap">
+                            {% if post.art.image_path.startswith('uploads/') %}
+                                <img class="post-image" src="{{ url_for('static', filename=post.art.image_path) }}" alt="{{ post.art.title }}">
+                            {% else %}
+                                <img class="post-image" src="{{ post.art.image_path }}" alt="{{ post.art.title }}">
+                            {% endif %}
+                        </div>
+
+                        <div class="post-body">
+                            <h3>{{ post.art.title }}</h3>
+
+                            <div class="caption-box">
+                                <p class="caption-text collapsed" id="caption-{{ post.post_id }}">{{ post.caption }}</p>
+                                <button type="button" class="caption-toggle" data-target="caption-{{ post.post_id }}">See more</button>
+                            </div>
+                        </div>
+
+                        <div class="social-bar">
+                            <form method="POST" action="{{ url_for('main.toggle_like', post_id=post.post_id) }}">
+                                <button type="submit" class="social-btn {% if post.post_id in liked_post_ids %}liked{% endif %}">
+                                    ? {{ post.likes|length }}
+                                </button>
+                            </form>
+                            <span class="social-info">Comments: {{ post.comments|length }}</span>
+                        </div>
+
+                        <div class="comment-section">
+                            <form method="POST" action="{{ url_for('main.add_comment', post_id=post.post_id) }}" class="comment-form">
+                                <input type="text" name="body" placeholder="Write a comment..." required>
+                                <button type="submit" class="save-pref-btn">Comment</button>
+                            </form>
+
+                            {% if post.comments %}
+                                <div class="comment-list">
+                                    {% for comment in post.comments[-3:] %}
+                                        <div class="comment-item">
+                                            <strong>
+                                                <a href="{{ url_for('main.artist_profile', user_id=comment.user.user_id) }}" class="comment-user-link">
+                                                    @{{ comment.user.username }}
+                                                </a>
+                                            </strong>
+                                            <span>{{ comment.body }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state paper-panel">
+                <h3>No matching posts yet</h3>
+                <p>Follow more categories in your profile or switch to All Posts.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <aside class="right-panel">
+        <div class="panel-card paper-panel">
+            <h3>Followed Categories</h3>
+            <div class="category-list">
+                {% for category in categories %}
+                    {% if category.category_id in followed_category_ids %}
+                        <span class="category-pill cut-tag">{{ category.category_name }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel-card paper-panel">
+            <h3>Your Stats</h3>
+            <div class="stat-list">
+                <div class="stat-row">
+                    <span>Posts</span>
+                    <strong>{{ current_user.posts|length }}</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Artworks</span>
+                    <strong>{{ current_user.arts|length }}</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Followed Categories</span>
+                    <strong>{{ current_user.preferences|length }}</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Followers</span>
+                    <strong>{{ current_user.followed_by|length }}</strong>
+                </div>
+            </div>
+        </div>
+    </aside>
+</section>
+{% endblock %}

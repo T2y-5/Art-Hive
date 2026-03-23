@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Commissions | Art-Hive{% endblock %}
+{% block page_header %}Commissions{% endblock %}
+
+{% block content %}
+<section class="commission-page-grid">
+    <div class="panel-card paper-panel">
+        <h3>Incoming Requests</h3>
+
+        {% if incoming %}
+            <div class="commission-list">
+                {% for item in incoming %}
+                    <div class="commission-card">
+                        <div class="commission-head">
+                            <strong>{{ item.title }}</strong>
+                            <span class="status-badge status-{{ item.status|lower }}">{{ item.status }}</span>
+                        </div>
+                        <p><strong>From:</strong> {{ item.client.username }}</p>
+                        <p><strong>Budget:</strong> ?{{ "%.2f"|format(item.budget) }}</p>
+                        <p>{{ item.description }}</p>
+
+                        <form method="POST" action="{{ url_for('main.update_commission_status', commission_id=item.commission_id) }}" class="commission-status-form">
+                            <select name="status">
+                                <option value="Pending" {% if item.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Accepted" {% if item.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                                <option value="Rejected" {% if item.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                            <button type="submit" class="save-pref-btn">Update</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="upload-intro">No incoming commission requests yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel-card paper-panel">
+        <h3>Sent Requests</h3>
+
+        {% if outgoing %}
+            <div class="commission-list">
+                {% for item in outgoing %}
+                    <div class="commission-card">
+                        <div class="commission-head">
+                            <strong>{{ item.title }}</strong>
+                            <span class="status-badge status-{{ item.status|lower }}">{{ item.status }}</span>
+                        </div>
+                        <p><strong>Artist:</strong> {{ item.commission_artist.username }}</p>
+                        <p><strong>Budget:</strong> ?{{ "%.2f"|format(item.budget) }}</p>
+                        <p>{{ item.description }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="upload-intro">You have not sent any commission requests yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

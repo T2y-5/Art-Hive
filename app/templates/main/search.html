@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Search | Art-Hive{% endblock %}
+
+{% block content %}
+<section class="search-shell">
+
+    <form method="GET" action="{{ url_for('main.search') }}" class="search-bar-box">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search artist or artwork">
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="search-results">
+        {% for post in posts %}
+            <article class="post-card paper-panel">
+                <div class="post-top">
+                    <h4>{{ post.author.username }}</h4>
+                    <span>{{ post.art.category.category_name }}</span>
+                </div>
+
+                <img src="{{ url_for('static', filename=post.art.image_path) if post.art.image_path.startswith('uploads/') else post.art.image_path }}" class="post-image">
+
+                <div class="post-body">
+                    <h3>{{ post.art.title }}</h3>
+                    <p>{{ post.caption }}</p>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-state paper-panel">
+                <h3>No results found</h3>
+            </div>
+        {% endfor %}
+    </div>
+
+</section>
+{% endblock %}

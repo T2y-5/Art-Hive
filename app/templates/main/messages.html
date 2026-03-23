@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Messages | Art-Hive{% endblock %}
+{% block page_header %}Messages{% endblock %}
+
+{% block content %}
+<section class="commission-page-grid">
+    <div class="panel-card paper-panel">
+        <h3>Your Conversations</h3>
+
+        {% if conversation_data %}
+            <div class="commission-list">
+                {% for item in conversation_data %}
+                    <a href="{{ url_for('main.view_conversation', conversation_id=item.conversation.conversation_id) }}" class="conversation-card-link">
+                        <div class="commission-card">
+                            <div class="commission-head">
+                                <strong>@{{ item.other_user.username }}</strong>
+                            </div>
+                            <p>
+                                {% if item.last_message %}
+                                    {{ item.last_message.body[:120] }}{% if item.last_message.body|length > 120 %}...{% endif %}
+                                {% else %}
+                                    No messages yet.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="upload-intro">No conversations yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

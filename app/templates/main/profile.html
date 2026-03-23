@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Art-Hive{% endblock %}
+{% block tab_profile %}active{% endblock %}
+
+{% block content %}
+<section class="simple-profile-shell">
+
+    <div class="simple-profile-top paper-panel">
+        <div class="simple-profile-left">
+            <div class="simple-pfp-stack">
+                <img src="{{ user.info.profile_image if user.info else 'https://placehold.co/160x160/111111/ffffff?text=AH' }}" alt="pfp" class="simple-main-pfp">
+                {% if user.info and user.info.oc_avatar_image %}
+                    <img src="{{ url_for('static', filename=user.info.oc_avatar_image) }}" alt="oc avatar" class="simple-oc-pfp">
+                {% endif %}
+            </div>
+
+            <div class="simple-account-details">
+                <h2>@{{ user.username }}</h2>
+                <p>{{ user.info.first_name if user.info else '' }} {{ user.info.last_name if user.info else '' }}</p>
+                <p>{{ user.email }}</p>
+                <p>{{ user.info.bio if user.info else 'No bio yet.' }}</p>
+            </div>
+        </div>
+
+        <div class="simple-profile-right">
+            <div class="simple-stat-box">
+                <span>Followers</span>
+                <strong>{{ user.followed_by|length }}</strong>
+            </div>
+
+            <form method="POST" action="{{ url_for('main.upload_oc_avatar') }}" enctype="multipart/form-data" class="oc-avatar-form">
+                <label class="oc-upload-label">Import Avatar (OC JPEG/PNG)</label>
+                <input type="file" name="oc_avatar" accept=".jpg,.jpeg,.png,.webp,.gif" required>
+                <button type="submit" class="save-pref-btn">Upload Avatar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="simple-profile-section paper-panel">
+        <h3>Preferences</h3>
+        <form method="POST" action="{{ url_for('main.update_preferences') }}" class="simple-pref-grid">
+            {% for category in categories %}
+                <label class="simple-pref-item">
+                    <input type="checkbox" name="category_ids" value="{{ category.category_id }}"
+                    {% if category.category_id in followed_category_ids %}checked{% endif %}>
+                    <span>{{ category.category_name }}</span>
+                </label>
+            {% endfor %}
+            <div class="simple-pref-actions">
+                <button type="submit" class="save-pref-btn">Save Preferences</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="simple-profile-section paper-panel">
+        <h3>Gallery</h3>
+        <div class="simple-gallery-grid">
+            {% for art in artworks %}
+                <article class="simple-gallery-card">
+                    {% if art.image_path.startswith('uploads/') %}
+                        <img src="{{ url_for('static', filename=art.image_path) }}" alt="{{ art.title }}">
+                    {% else %}
+                        <img src="{{ art.image_path }}" alt="{{ art.title }}">
+                    {% endif %}
+                    <div class="simple-gallery-info">
+                        <h4>{{ art.title }}</h4>
+                        <p>{{ art.description }}</p>
+                    </div>
+                </article>
+            {% else %}
+                <p>No artworks yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</section>
+{% endblock %}

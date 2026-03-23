@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Artist Profile | Art-Hive{% endblock %}
+
+{% block content %}
+<section class="artist-profile-shell">
+
+    <div class="artist-banner paper-panel">
+        <img src="{{ artist.info.banner_image if artist.info else 'https://placehold.co/1200x320' }}" class="artist-banner-img">
+
+        <div class="artist-profile-head">
+            <img src="{{ artist.info.profile_image if artist.info else 'https://placehold.co/160x160' }}" class="artist-avatar">
+
+            <div class="artist-meta">
+                <h2>@{{ artist.username }}</h2>
+                <p>{{ artist.info.bio if artist.info else 'Artist in the hive.' }}</p>
+
+                <div class="artist-counts">
+                    <span>Followers</span>
+                    <strong>{{ artist.followed_by|length if artist.followed_by else 0 }}</strong>
+                </div>
+
+                <div class="artist-actions">
+                    {% if artist.user_id != current_user.user_id %}
+                        <form method="POST" action="{{ url_for('main.follow_user', user_id=artist.user_id) }}">
+                            <button type="submit" class="commission-btn">Follow</button>
+                        </form>
+
+                        <a href="{{ url_for('main.start_message', user_id=artist.user_id) }}" class="commission-btn alt-msg-btn">
+                            Message
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="artist-grid">
+        {% for art in artworks %}
+        <article class="artist-art-card paper-panel">
+            {% if art.image_path.startswith('uploads/') %}
+                <img src="{{ url_for('static', filename=art.image_path) }}">
+            {% else %}
+                <img src="{{ art.image_path }}">
+            {% endif %}
+
+            <div class="artist-art-info">
+                <h3>{{ art.title }}</h3>
+                <p>{{ art.description }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+</section>
+{% endblock %}

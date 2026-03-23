@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+{% block title %}Art-Hive | Enter the Hive{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="panel wide">
+        <h1>ART-HIVE</h1>
+        <p class="muted">A stylish desktop platform for artists to post their work, organize by category, and build a bold creative identity in a Persona-inspired space.</p>
+        <div class="action-row">
+            <a class="commission-btn" href="{{ url_for('auth.login') }}">Login</a>
+            <a class="commission-btn alt-msg-btn" href="{{ url_for('auth.register') }}">Register</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

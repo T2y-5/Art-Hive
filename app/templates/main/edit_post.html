@@ -1,0 +1,29 @@
+﻿{% extends "base.html" %}
+{% block title %}Edit Post | Art-Hive{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+    <div class="panel wide">
+        <h2>Edit Post</h2>
+        <form method="POST" enctype="multipart/form-data" class="form-grid">
+            <input type="text" name="title" value="{{ post.art.title }}" required>
+
+            <select name="category_id" required>
+                {% for category in categories %}
+                    <option value="{{ category.category_id }}" {% if category.category_id == post.art.category_id %}selected{% endif %}>
+                        {{ category.category_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <textarea name="description" rows="5" required>{{ post.art.description }}</textarea>
+            <textarea name="caption" rows="5" required>{{ post.caption }}</textarea>
+
+            <label class="muted">Replace image (optional)</label>
+            <input type="file" name="image" accept=".jpg,.jpeg,.png,.gif,.webp">
+
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

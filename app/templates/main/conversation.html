@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Conversation | Art-Hive{% endblock %}
+{% block page_header %}Chat with @{{ other_user.username }}{% endblock %}
+
+{% block content %}
+<section class="conversation-layout">
+    <div class="panel-card paper-panel">
+        <h3>@{{ other_user.username }}</h3>
+
+        <div class="chat-box">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="chat-message {% if msg.sender_user_id == current_user.user_id %}mine{% else %}theirs{% endif %}">
+                        <div class="chat-bubble">
+                            <p>{{ msg.body }}</p>
+                            <small>{{ msg.sent_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="upload-intro">No messages yet. Start the conversation.</p>
+            {% endif %}
+        </div>
+
+        <form method="POST" class="chat-form">
+            <textarea name="body" rows="3" placeholder="Type your message here..." required></textarea>
+            <button type="submit" class="save-pref-btn">Send</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Upload | Art-Hive{% endblock %}
+{% block tab_upload %}active{% endblock %}
+
+{% block content %}
+<section class="upload-layout">
+    <div class="upload-card paper-panel">
+        <h2>Upload Artwork</h2>
+        <p class="upload-intro">Share your artwork with the hive.</p>
+
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category_id" required>
+                        <option value="">Select category</option>
+                        {% for category in categories %}
+                            <option value="{{ category.category_id }}">{{ category.category_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="5" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Caption</label>
+                <textarea name="caption" rows="4" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Artwork Image</label>
+                <input type="file" name="image" accept=".jpg,.jpeg,.png,.gif,.webp" required>
+            </div>
+
+            <div class="upload-actions">
+                <button type="submit" class="save-pref-btn">Upload</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

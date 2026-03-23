@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | Art-Hive{% endblock %}
+{% block tab_notifications %}active{% endblock %}
+
+{% block content %}
+<section class="notifications-shell full-notification-shell">
+
+    <div class="notifications-main paper-panel">
+        <div class="notif-header-row">
+            <h2>Your Notifications</h2>
+
+            {% if notifications %}
+            <form method="POST" action="{{ url_for('main.mark_notifications_read') }}">
+                <button type="submit" class="save-pref-btn">Mark All Read</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if notifications %}
+            <div class="notif-list">
+                {% for notif in notifications %}
+                    <div class="notif-card">
+
+                        <div class="notif-top">
+                            <div>
+                                <h4>{{ notif.type }}</h4>
+                                <p>{{ notif.message }}</p>
+                                <small>{{ notif.created_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+                            </div>
+
+                            {% if notif.is_read %}
+                                <span class="notif-read-badge">Read</span>
+                            {% else %}
+                                <span class="notif-unread-badge">New</span>
+                            {% endif %}
+                        </div>
+
+                        {% if notif.link %}
+                        <div class="notif-actions">
+                            <a href="{{ notif.link }}" class="commission-btn">Open</a>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No notifications yet</h3>
+                <p>Your hive activity will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}
