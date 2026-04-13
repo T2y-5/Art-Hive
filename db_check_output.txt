@@ -1,0 +1,24 @@
+--- Artwork image_path ---
+ID: 1, Title: jokerink Art 1, Path: img/seed/anime_sketch.png
+ID: 2, Title: jokerink Art 2, Path: img/seed/cyberpunk_hive.png
+ID: 3, Title: violetline Art 1, Path: img/seed/fantasy_portrait.png
+ID: 4, Title: violetline Art 2, Path: img/seed/pixel_landscape.png
+ID: 5, Title: inkcrow Art 1, Path: img/seed/seed_new_1.png
+ID: 6, Title: inkcrow Art 2, Path: img/seed/seed_new_2.png
+ID: 7, Title: phantombrush Art 1, Path: img/seed/seed_new_3.png
+ID: 8, Title: phantombrush Art 2, Path: img/seed/seed_new_4.png
+ID: 9, Title: scarletcanvas Art 1, Path: img/seed/anime_sketch.png
+ID: 10, Title: scarletcanvas Art 2, Path: img/seed/cyberpunk_hive.png
+ID: 11, Title: rednoise Art 1, Path: img/seed/fantasy_portrait.png
+ID: 12, Title: rednoise Art 2, Path: img/seed/pixel_landscape.png
+ID: 13, Title: neonmask Art 1, Path: img/seed/seed_new_1.png
+ID: 14, Title: neonmask Art 2, Path: img/seed/seed_new_2.png
+
+--- UserInfo images ---
+User ID: 1, Profile: img/seed/anime_sketch.png, OC Avatar: 
+User ID: 2, Profile: img/seed/cyberpunk_hive.png, OC Avatar: 
+User ID: 3, Profile: img/seed/fantasy_portrait.png, OC Avatar: 
+User ID: 4, Profile: img/seed/pixel_landscape.png, OC Avatar: 
+User ID: 5, Profile: img/seed/seed_new_1.png, OC Avatar: 
+User ID: 6, Profile: img/seed/seed_new_2.png, OC Avatar: 
+User ID: 7, Profile: img/seed/seed_new_3.png, OC Avatar: 

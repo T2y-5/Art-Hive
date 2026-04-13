@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 from app import db
 from app.models import (
-    Post, Category, Art, Preference, User,
+    Post, Category, Art, Preference, User, UserInfo,
     Conversation, Message, Notification, PostLike, PostComment, UserFollow
 )
 import os
@@ -41,7 +41,8 @@ def create_notification(user_id, notif_type, message, link=""):
 
 @main_bp.route("/")
 def home():
-    return render_template("main/landing.html")
+    return redirect(url_for("auth.login"))
+
 
 @main_bp.route("/feed")
 @login_required
@@ -233,24 +234,6 @@ def upload():
 
 
 
-    new_status = request.form.get("status", "Pending").strip()
-
-    if new_status not in ["Pending", "Accepted", "Rejected"]:
-        flash("Invalid status.", "danger")
-        return redirect(url_for("main.commissions"))
-
-    commission.status = new_status
-
-    create_notification(
-        commission.client_user_id,
-        "commission_status",
-        f"Your commission '{commission.title}' was {new_status.lower()}.",
-        url_for("main.commissions")
-    )
-
-    db.session.commit()
-    flash("Commission status updated.", "success")
-    return redirect(url_for("main.commissions"))
 
 @main_bp.route("/messages")
 @login_required
@@ -431,3 +414,106 @@ def search():
         followed_category_ids=followed_category_ids,
         mode="all"
     )
+
+@main_bp.route("/profile/edit", methods=["POST"])
+@login_required
+def edit_profile():
+    first_name = request.form.get("first_name", "").strip()
+    last_name = request.form.get("last_name", "").strip()
+    bio = request.form.get("bio", "").strip()
+    address = request.form.get("address", "").strip()
+
+    if not current_user.info:
+        info = UserInfo(user_id=current_user.user_id)
+        db.session.add(info)
+        db.session.flush()
+
+    current_user.info.first_name = first_name
+    current_user.info.last_name = last_name
+    current_user.info.bio = bio
+    current_user.info.address = address
+    db.session.commit()
+    flash("Profile updated successfully.", "success")
+    return redirect(url_for("main.profile"))
+
+@main_bp.route("/post/<int:post_id>/delete", methods=["POST"])
+@login_required
+def delete_post(post_id):
+    post = Post.query.get_or_404(post_id)
+    if post.user_id != current_user.user_id and not current_user.is_admin:
+        flash("You do not have permission to delete this post.", "danger")
+        return redirect(url_for("main.feed"))
+    
+    # We delete both the post and the associated art for completeness.
+    art = post.art
+    db.session.delete(post)
+    if art:
+        db.session.delete(art)
+    db.session.commit()
+    flash("Post deleted successfully.", "success")
+    return redirect(request.referrer or url_for("main.feed"))
+
+@main_bp.route("/admin/users")
+@login_required
+def admin_users():
+    if not current_user.is_admin:
+        flash("Admin access required.", "danger")
+        return redirect(url_for("main.feed"))
+        
+    users = User.query.order_by(User.created_at.desc()).all()
+    return render_template("main/admin_users.html", users=users)
+
+@main_bp.route("/admin/ban/<int:user_id>", methods=["POST"])
+@login_required
+def toggle_ban(user_id):
+    if not current_user.is_admin:
+        flash("Admin access required.", "danger")
+        return redirect(url_for("main.feed"))
+        
+    user = User.query.get_or_404(user_id)
+    if user.user_id == current_user.user_id:
+        flash("You cannot ban yourself.", "warning")
+        return redirect(request.referrer or url_for("main.artist_profile", user_id=user_id))
+        
+    user.is_banned = not user.is_banned
+    db.session.commit()
+    status = "banned" if user.is_banned else "unbanned"
+    flash(f"User {user.username} has been {status}.", "success")
+    return redirect(request.referrer or url_for("main.admin_users"))
+
+@main_bp.route("/admin/categories", methods=["GET", "POST"])
+@login_required
+def admin_categories():
+    if not current_user.is_admin:
+        flash("Admin access required.", "danger")
+        return redirect(url_for("main.feed"))
+        
+    if request.method == "POST":
+        name = request.form.get("category_name", "").strip()
+        if not name:
+            flash("Category name cannot be empty.", "danger")
+        elif Category.query.filter_by(category_name=name).first():
+            flash("Category already exists.", "danger")
+        else:
+            cat = Category(category_name=name)
+            db.session.add(cat)
+            db.session.commit()
+            flash("Category added successfully.", "success")
+        return redirect(url_for("main.admin_categories"))
+        
+    categories = Category.query.order_by(Category.category_name.asc()).all()
+    return render_template("main/admin_categories.html", categories=categories)
+
+@main_bp.route("/admin/category/<int:category_id>/delete", methods=["POST"])
+@login_required
+def delete_category(category_id):
+    if not current_user.is_admin:
+        flash("Admin access required.", "danger")
+        return redirect(url_for("main.feed"))
+        
+    cat = Category.query.get_or_404(category_id)
+    db.session.delete(cat)
+    db.session.commit()
+    flash("Category deleted successfully.", "success")
+    return redirect(url_for("main.admin_categories"))
+

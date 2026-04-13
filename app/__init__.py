@@ -35,6 +35,7 @@ def create_app():
 
 def seed_categories():
     from app.models import Category
+    from sqlalchemy.exc import IntegrityError
 
     default_categories = [
         "Digital Art",
@@ -42,7 +43,6 @@ def seed_categories():
         "Portrait",
         "Fan Art",
         "Concept Art",
-        "Commission Sheet",
         "Landscape",
         "Chibi"
     ]
@@ -50,6 +50,8 @@ def seed_categories():
     for name in default_categories:
         exists = Category.query.filter_by(category_name=name).first()
         if not exists:
-            db.session.add(Category(category_name=name))
-
-    db.session.commit()
+            try:
+                db.session.add(Category(category_name=name))
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()

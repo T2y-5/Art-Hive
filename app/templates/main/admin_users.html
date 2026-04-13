@@ -1,0 +1,127 @@
+{% extends "main/admin_base.html" %}
+
+{% block title %}Admin Users | Art-Hive{% endblock %}
+{% block tab_users %}active{% endblock %}
+
+{% block content %}
+<style>
+    /* Admin Dashboard Specific Styles */
+    .admin-action-btn {
+        color: #000 !important;
+        border: none !important;
+        font-size: 11px !important;
+        padding: 4px 10px !important;
+        cursor: pointer;
+        font-weight: bold !important;
+        text-transform: uppercase !important;
+        transition: transform 0.1s ease, filter 0.1s ease;
+    }
+
+    .admin-action-btn:hover {
+        transform: scale(1.05);
+        filter: brightness(1.2);
+    }
+
+    .btn-ban {
+        background-color: #ff4444 !important;
+    }
+
+    .btn-unban {
+        background-color: #44ff44 !important;
+    }
+
+    .user-avatar-cut {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--danger-color);
+        clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+        object-fit: cover;
+    }
+
+    .status-active {
+        color: #44ff44;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+
+    .status-banned {
+        color: #ff4444;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+</style>
+
+<section class="dashboard-grid">
+    <section class="feed-main">
+        <div class="welcome-banner paper-panel">
+            <h2>Admin Panel: User Management</h2>
+            <p>View and manage all accounts in the hive.</p>
+        </div>
+
+        <div class="paper-panel">
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                    <thead>
+                        <tr
+                            style="text-align: left; border-bottom: 2px solid var(--danger-color); color: var(--danger-color); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">
+                            <th style="padding: 12px 8px;">User</th>
+                            <th style="padding: 12px 8px;">Username</th>
+                            <th style="padding: 12px 8px;">Email</th>
+                            <th style="padding: 12px 8px;">Joined</th>
+                            <th style="padding: 12px 8px;">Posts</th>   
+                            <th style="padding: 12px 8px;">Status</th>
+                            <th style="padding: 12px 8px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody style="color: #eee;">
+                        {% for user in users %}
+                        <tr style="border-bottom: 1px solid #333;">
+                            <td style="padding: 15px 8px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="{{ user.info.profile_image if user.info else 'https://placehold.co/40x40' }}"
+                                        alt="avatar" class="user-avatar-cut">
+                                    <div>
+                                        <strong>@{{ user.username }}</strong>
+                                        {% if user.is_admin %}
+                                        <span
+                                            style="font-size: 10px; background: var(--danger-color); color: #fff; padding: 1px 4px; margin-left: 5px; font-weight: bold;">ADMIN</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 15px 8px; font-size: 0.9rem; color: #aaa;">{{ user.username }}</td>
+                            <td style="padding: 15px 8px; font-size: 0.9rem; color: #aaa;">{{ user.email }}</td>
+                            <td style="padding: 15px 8px; font-size: 0.7rem; color: #777; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                                title="{{ user.password_hash }}">
+                                {{ user.password_hash }}
+                            </td>
+                            <td style="padding: 15px 8px; font-size: 0.9rem;">{{ user.created_at.strftime('%Y-%m-%d') }}
+                            </td>
+                            <td style="padding: 15px 8px; font-size: 0.9rem; font-weight: bold;">{{ user.posts|length }}
+                            </td>
+                            <td style="padding: 15px 8px;">
+                                {% if user.is_banned %}
+                                <span class="status-banned">BANNED</span>
+                                {% else %}
+                                <span class="status-active">ACTIVE</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px 8px; text-align: right;">
+                                {% if user.user_id != current_user.user_id %}
+                                <form method="POST" action="{{ url_for('main.toggle_ban', user_id=user.user_id) }}">
+                                    <button type="submit"
+                                        class="social-btn admin-action-btn {{ 'btn-unban' if user.is_banned else 'btn-ban' }}">
+                                        {% if user.is_banned %}Unban{% else %}Ban{% endif %}
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

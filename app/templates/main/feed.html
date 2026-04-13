@@ -40,16 +40,24 @@
                                     <small>{{ post.post_date.strftime('%b %d, %Y') if post.post_date else '' }}</small>
                                 </div>
                             </div>
-                            <span class="post-category cut-tag">{{ post.art.category.category_name }}</span>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <span class="post-category cut-tag">{{ post.art.category.category_name }}</span>
+                                {% if post.user_id == current_user.user_id or current_user.is_admin %}
+                                <form method="POST" action="{{ url_for('main.delete_post', post_id=post.post_id) }}">
+                                    <button type="submit" class="social-btn" style="background: transparent; color: var(--danger-color); border: 1px solid var(--danger-color); padding: 2px 8px; cursor: pointer;">Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
                         </div>
 
                         <div class="post-image-wrap">
-                            {% if post.art.image_path.startswith('uploads/') %}
-                                <img class="post-image" src="{{ url_for('static', filename=post.art.image_path) }}" alt="{{ post.art.title }}">
-                            {% else %}
+                            {% if post.art.image_path.startswith('http') %}
                                 <img class="post-image" src="{{ post.art.image_path }}" alt="{{ post.art.title }}">
+                            {% else %}
+                                <img class="post-image" src="{{ url_for('static', filename=post.art.image_path) }}" alt="{{ post.art.title }}">
                             {% endif %}
                         </div>
+
 
                         <div class="post-body">
                             <h3>{{ post.art.title }}</h3>

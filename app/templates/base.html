@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Art-Hive{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/arthive-logo.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
     <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
 </head>
 <body>
@@ -27,19 +31,26 @@
             <header class="top-header top-header-clean compact-top-header">
                 <div class="header-left persona-header-left">
                     <div class="top-brand-row bigger-brand-row">
-                        <div class="brand-logo-wrap bigger-brand-logo-wrap">
-                            <img src="{{ url_for('static', filename='images/arthive-logo.png') }}" alt="Art-Hive Logo" class="brand-logo-img bigger-brand-logo-img">
-                        </div>
+                        <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('auth.login') }}" class="brand-logo-link">
+                            <div class="brand-logo-wrap bigger-brand-logo-wrap">
+                                <img src="{{ url_for('static', filename='images/arthive-logo.png') }}" alt="Art-Hive Logo" class="brand-logo-img bigger-brand-logo-img">
+                            </div>
+                        </a>
+
 
                         <div class="brand-only-title">
-                            <span class="header-tag bigger-header-tag">ART-HIVE</span>
+                            <span class="header-tag bigger-header-tag brand-font">ART-HIVE</span>
                         </div>
 
+                        {% if request.endpoint not in ['auth.login', 'auth.register'] %}
                         <form method="GET" action="{{ url_for('main.search') }}" class="top-search-bar">
                             <input type="text" name="q" placeholder="Search">
                         </form>
+                        {% endif %}
+
                     </div>
 
+                    {% block header_nav %}
                     <nav class="persona-vertical-nav">
                         {% if current_user.is_authenticated %}
                             <a href="{{ url_for('main.feed') }}" class="persona-stack-tab {% block tab_feed %}{% endblock %}">
@@ -62,6 +73,8 @@
                                     {% endif %}
                                 </span>
                             </a>
+
+
                         {% else %}
                             <a href="{{ url_for('auth.login') }}" class="persona-stack-tab {% block tab_login %}{% endblock %}">
                                 <span class="stack-shadow">Login</span>
@@ -74,6 +87,7 @@
                             </a>
                         {% endif %}
                     </nav>
+                    {% endblock %}
                 </div>
 
                 {% if current_user.is_authenticated %}
@@ -86,6 +100,9 @@
                         <a href="{{ url_for('main.profile') }}" class="user-popout-item">Profile</a>
                         <a href="{{ url_for('main.messages') }}" class="user-popout-item">Messages</a>
                         <a href="{{ url_for('main.notifications') }}" class="user-popout-item">Notifications</a>
+                        {% if current_user.is_admin %}
+                        <a href="{{ url_for('main.admin_categories') }}" class="user-popout-item" style="color: #ffaa00;">Admin Panel</a>
+                        {% endif %}
                         <a href="{{ url_for('auth.logout') }}" class="user-popout-item danger-item">Logout</a>
                     </div>
                 </div>

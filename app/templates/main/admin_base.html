@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block header_nav %}
+<nav class="persona-vertical-nav">
+    <a href="{{ url_for('main.admin_users') }}" class="persona-stack-tab {% block tab_users %}{% endblock %}">
+        <span class="stack-shadow">Users</span>
+        <span class="stack-main">Users</span>
+    </a>
+
+    <a href="{{ url_for('main.admin_categories') }}" class="persona-stack-tab {% block tab_categories %}{% endblock %}">
+        <span class="stack-shadow">Categories</span>
+        <span class="stack-main">Categories</span>
+    </a>
+</nav>
+{% endblock %}

@@ -21,13 +21,21 @@
 
                 <div class="artist-actions">
                     {% if artist.user_id != current_user.user_id %}
-                        <form method="POST" action="{{ url_for('main.follow_user', user_id=artist.user_id) }}">
+                        <form method="POST" action="{{ url_for('main.follow_user', user_id=artist.user_id) }}" style="display:inline-block;">
                             <button type="submit" class="commission-btn">Follow</button>
                         </form>
 
                         <a href="{{ url_for('main.start_message', user_id=artist.user_id) }}" class="commission-btn alt-msg-btn">
                             Message
                         </a>
+                        
+                        {% if current_user.is_admin %}
+                        <form method="POST" action="{{ url_for('main.toggle_ban', user_id=artist.user_id) }}" style="display:inline-block; margin-left: 10px;">
+                            <button type="submit" class="commission-btn" style="background:var(--danger-color); color:#fff; border-color:var(--danger-color);">
+                                {% if artist.is_banned %}Unban User{% else %}Ban User{% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
                     {% endif %}
                 </div>
             </div>
@@ -37,11 +45,12 @@
     <div class="artist-grid">
         {% for art in artworks %}
         <article class="artist-art-card paper-panel">
-            {% if art.image_path.startswith('uploads/') %}
-                <img src="{{ url_for('static', filename=art.image_path) }}">
-            {% else %}
+            {% if art.image_path.startswith('http') %}
                 <img src="{{ art.image_path }}">
+            {% else %}
+                <img src="{{ url_for('static', filename=art.image_path) }}">
             {% endif %}
+
 
             <div class="artist-art-info">
                 <h3>{{ art.title }}</h3>

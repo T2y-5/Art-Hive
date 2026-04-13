@@ -65,6 +65,10 @@ def login():
         ).first()
 
         if user and user.check_password(password):
+            if user.is_banned:
+                flash("Your account has been banned from the hive.", "danger")
+                return redirect(url_for("auth.login"))
+                
             login_user(user)
             flash("Welcome back to Art-Hive.", "success")
             return redirect(url_for("main.feed"))

@@ -10,6 +10,8 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(40), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
+    is_admin = db.Column(db.Boolean, default=False)
+    is_banned = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     info = db.relationship("UserInfo", backref="user", uselist=False, cascade="all, delete-orphan")
@@ -18,22 +20,6 @@ class User(UserMixin, db.Model):
     posts = db.relationship("Post", backref="author", lazy=True, cascade="all, delete-orphan")
     likes = db.relationship("PostLike", backref="user", lazy=True, cascade="all, delete-orphan")
     comments = db.relationship("PostComment", backref="user", lazy=True, cascade="all, delete-orphan")
-
-    sent_commissions = db.relationship(
-        "CommissionRequest",
-        foreign_keys="CommissionRequest.client_user_id",
-        backref="client",
-        lazy=True,
-        cascade="all, delete-orphan"
-    )
-
-    received_commissions = db.relationship(
-        "CommissionRequest",
-        foreign_keys="CommissionRequest.artist_user_id",
-        backref="commission_artist",
-        lazy=True,
-        cascade="all, delete-orphan"
-    )
 
     sent_messages = db.relationship(
         "Message",
@@ -119,8 +105,6 @@ class Art(db.Model):
     title = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text, nullable=False)
     image_path = db.Column(db.String(255), nullable=False, default="https://placehold.co/900x600/111111/ffffff?text=ART")
-    is_for_commission = db.Column(db.Boolean, default=True)
-    price = db.Column(db.Float, default=0.0)
     date_uploaded = db.Column(db.DateTime, default=datetime.utcnow)
 
     post = db.relationship("Post", backref="art", uselist=False, cascade="all, delete-orphan")
@@ -157,21 +141,7 @@ class PostComment(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
-class CommissionRequest(db.Model):
-    __tablename__ = "commission_requests"
-
-    commission_id = db.Column(db.Integer, primary_key=True)
-    client_user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), nullable=False)
-    artist_user_id = db.Column(db.Integer, db.ForeignKey("users.user_id"), nullable=False)
-    art_id = db.Column(db.Integer, db.ForeignKey("art.art_id"), nullable=True)
-
-    title = db.Column(db.String(150), nullable=False)
-    description = db.Column(db.Text, nullable=False)
-    budget = db.Column(db.Float, default=0.0)
-    status = db.Column(db.String(20), default="Pending")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-    referenced_art = db.relationship("Art", backref="commission_requests", lazy=True)
+    # Commissions removed
 
 
 class Conversation(db.Model):

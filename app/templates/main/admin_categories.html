@@ -1,0 +1,39 @@
+{% extends "main/admin_base.html" %}
+
+{% block title %}Admin Categories | Art-Hive{% endblock %}
+{% block tab_categories %}active{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <section class="feed-main">
+        <div class="welcome-banner paper-panel">
+            <h2>Admin Panel: Category Management</h2>
+            <p>Add or remove categories from the system.</p>
+        </div>
+
+        <div class="paper-panel" style="margin-bottom: 2rem;">
+            <h3>Add New Category</h3>
+            <form method="POST" action="{{ url_for('main.admin_categories') }}" style="display:flex; gap:10px; align-items:center; margin-top:10px;">
+                <input type="text" name="category_name" placeholder="Category Name" required class="top-search-bar" style="width:100%; max-width:400px;">
+                <button type="submit" class="save-pref-btn">Add Category</button>
+            </form>
+        </div>
+
+        <div class="paper-panel">
+            <h3>Current Categories</h3>
+            <div class="category-list" style="margin-top:15px; display:flex; flex-direction:column; gap:10px;">
+                {% for category in categories %}
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#1e1e1e; padding:10px; border:1px solid #333;">
+                        <span class="category-pill cut-tag">{{ category.category_name }}</span>
+                        <form method="POST" action="{{ url_for('main.delete_category', category_id=category.category_id) }}">
+                            <button type="submit" class="social-btn" style="background:#550000; color:#fff; border:1px solid #ff0000; font-size:12px; cursor:pointer;">Delete</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <p>No categories found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}
